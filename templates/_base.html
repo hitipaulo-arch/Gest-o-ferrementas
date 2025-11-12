@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Gerenciador de Ferramentas{% endblock %}</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; margin: 0; background-color: #f8f9fa; }
+        
+        /* (MODIFICADO) Cor de fundo para AZUL */
+        .navbar { background-color: #007bff; padding: 1rem; }
+        
+        .navbar-brand { color: #fff; text-decoration: none; font-size: 1.5rem; }
+        /* (MODIFICADO) Cor do link para branco */
+        .nav-link { color: #fff; text-decoration: none; margin-left: 1rem; opacity: 0.8; }
+        .nav-link:hover { color: #fff; opacity: 1; }
+        .container { 
+            max-width: 1200px; 
+            margin: 2rem auto; 
+            padding: 1.5rem; 
+            background-color: #fff; 
+            border-radius: 8px; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            min-height: 70vh; /* Garante que o conteúdo empurre o rodapé para baixo */
+        }
+        .btn { padding: 0.5rem 1rem; border: none; border-radius: 4px; text-decoration: none; cursor: pointer; display: inline-block; }
+        .btn-primary { background-color: #007bff; color: white; }
+        .btn-secondary { background-color: #6c757d; color: white; }
+
+        /* --- ESTILOS DAS MENSAGENS FLASH --- */
+        .flash-messages {
+            list-style-type: none;
+            padding: 0;
+            margin: 0 0 1rem 0;
+        }
+        .flash-message {
+            padding: 0.75rem 1.25rem;
+            margin-bottom: 1rem;
+            border: 1px solid transparent;
+            border-radius: 0.25rem;
+            position: relative;
+        }
+        .flash-success {
+            color: #155724;
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+        }
+        .flash-error {
+            color: #721c24;
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+        }
+
+        /* --- (MODIFICADO) ESTILO DO RODAPÉ --- */
+        .footer {
+            background-color: #007bff; /* Cor de fundo AZUL */
+            color: rgba(255, 255, 255, 0.8); /* Cor do texto branca semi-transparente */
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: 2rem; 
+        }
+        .footer p {
+            margin: 0; 
+            font-size: 0.9rem;
+        }
+        /* ------------------------------ */
+
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a class="navbar-brand" href="/">Gerenciador de Ferramentas</a>
+        <div>
+            <a class="nav-link" href="/">Inventário</a>
+            <a class="nav-link" href="/resumo">Resumo por Modelo</a>
+            <a class="nav-link" href="/nova_ferramenta">Adicionar Ferramenta</a>
+        </div>
+    </nav>
+    <main class="container">
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul class="flash-messages">
+                {% for category, message in messages %}
+                    <li class="flash-message flash-{{ category }}">{{ message }}</li>
+                {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <p>Desenvolvido por Paulo Vieira</p>
+    </footer>
+    </body>
+</html>

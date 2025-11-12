@@ -1,0 +1,84 @@
+{% extends "_base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+    <style>
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label { font-weight: bold; margin-bottom: 0.5rem; }
+        .form-group input, .form-group select { padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px; font-size: 1rem; }
+        .form-actions { margin-top: 1.5rem; }
+        /* Estilo para ID desabilitado */
+        input:disabled { background-color: #eee; color: #555; }
+    </style>
+
+    <h2>{{ title }}</h2>
+
+    <form action="/salvar" method="POST">
+    
+        {% if tool and tool['ID'] %}
+            <input type="hidden" name="id" value="{{ tool['ID'] }}">
+        {% endif %}
+
+        <div class="form-grid">
+            
+            <div class="form-group">
+                <label for="id_field">ID (Automático)</label>
+                <input type="text" id="id_field" name="id_field" 
+                       value="{{ tool['ID'] | default('Automático') }}" disabled>
+            </div>
+
+            <div class="form-group">
+                <label for="cod_mtc">Cód. MTC</label>
+                <input type="text" id="cod_mtc" name="cod_mtc" value="{{ tool['Cód. MTC'] | default('', true) }}">
+            </div>
+
+            <div class="form-group">
+                <label for="marca">Marca</label>
+                <input type="text" id="marca" name="marca" value="{{ tool['Marca'] | default('', true) }}">
+            </div>
+
+            <div class="form-group">
+                <label for="categoria">Categoria</label>
+                <input type="text" id="categoria" name="categoria" value="{{ tool['Categoria'] | default('', true) }}">
+            </div>
+
+            <div class="form-group">
+                <label for="modelo">Modelo</label>
+                <input type="text" id="modelo" name="modelo" value="{{ tool['Modelo'] | default('', true) }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="numero_serie">Número de série</label>
+                <input type="text" id="numero_serie" name="numero_serie" value="{{ tool['Número de série'] | default('', true) }}">
+            </div>
+
+            <div class="form-group">
+                <label for="quantidade">Quantidade</label>
+                <input type="text" id="quantidade" name="quantidade" value="{{ tool['Quantidade'] | default('', true) }}">
+            </div>
+
+            <div class="form-group">
+                <label for="patrimonio">Patrimônio (Ativo)</label>
+                <input type="text" id="patrimonio" name="patrimonio" value="{{ tool['Patrimônio (Ativo)'] | default('', true) }}">
+            </div>
+
+            <div class="form-group">
+                <label for="responsavel">Responsável</label>
+                <input type="text" id="responsavel" name="responsavel" value="{{ tool['Responsável'] | default('', true) }}">
+            </div>
+
+            <div class="form-group">
+                <label for="departamento">Departamento</label>
+                <input type="text" id="departamento" name="departamento" value="{{ tool['Departamento'] | default('', true) }}">
+            </div>
+
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Salvar Ferramenta</button>
+            <a href="/" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+{% endblock %}

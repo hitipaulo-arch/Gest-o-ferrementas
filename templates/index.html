@@ -1,0 +1,71 @@
+{% extends "_base.html" %}
+
+{% block title %}Inventário de Ferramentas{% endblock %}
+
+{% block content %}
+    <style>
+        .header-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        .search-form { display: flex; }
+        .search-form input { width: 300px; padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px 0 0 4px; font-size: 1rem; }
+        .search-form button { border-radius: 0 4px 4px 0; }
+        table { width: 100%; border-collapse: collapse; margin-top: 1.5rem; }
+        th, td { border: 1px solid #dee2e6; padding: 0.75rem; text-align: left; vertical-align: top; }
+        th { background-color: #f1f3f5; }
+        
+        /* Estilo para a linha clicável */
+        .clickable-row:hover {
+            background-color: #f8f9fa; /* Cor suave ao passar o mouse */
+            cursor: pointer;          /* Mostra a "mãozinha" */
+        }
+    </style>
+
+    <div class="header-controls">
+        <h2>Inventário de Ferramentas</h2>
+        <a href="/nova_ferramenta" class="btn btn-primary">Adicionar Nova Ferramenta</a>
+    </div>
+    
+    <form class="search-form" method="GET" action="/">
+        <input type="search" name="q" placeholder="Buscar por ID, Cód. MTC, Modelo, etc..." 
+               value="{{ query | default('', true) }}" 
+               style="text-transform: uppercase;">
+        
+        <button type="submit" class="btn btn-secondary">Buscar</button>
+    </form>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Cód. MTC</th>
+                <th>Marca</th>
+                <th>Categoria</th>
+                <th>Modelo</th>
+                <th>Patrimônio (Ativo)</th>
+                <th>Responsável</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for tool in ferramentas %}
+            <tr class="clickable-row" onclick="window.location.href='{{ url_for('editar_ferramenta', row_id=tool['ID']) }}'">
+                <td>{{ tool['ID'] }}</td>
+                <td>{{ tool['Cód. MTC'] }}</td>
+                <td>{{ tool['Marca'] }}</td>
+                <td>{{ tool['Categoria'] }}</td>
+                <td>{{ tool['Modelo'] }}</td>
+                <td>{{ tool['Patrimônio (Ativo)'] }}</td>
+                <td>{{ tool['Responsável'] }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="7" style="text-align: center;">
+                    {% if query %}
+                        Nenhuma ferramenta encontrada para a busca "{{ query }}".
+                    {% else %}
+                        Nenhuma ferramenta cadastrada.
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

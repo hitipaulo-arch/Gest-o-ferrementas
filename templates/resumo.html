@@ -1,0 +1,169 @@
+{% extends "_base.html" %}
+
+{% block title %}Resumo por Modelo{% endblock %}
+
+{% block content %}
+<style>
+    /* --- Estilos do Modal (Pop-up) --- */
+    .modal {
+        display: none; /* Escondido por padrão */
+        position: fixed; /* Fica por cima de tudo */
+        z-index: 100; /* Fica na frente */
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto; /* Adiciona scroll se necessário */
+        background-color: rgba(0, 0, 0, 0.6); /* Fundo preto semi-transparente */
+    }
+
+    .modal-content {
+        background-color: #fefefe;
+        margin: 10% auto; /* 10% do topo e centralizado */
+        padding: 25px;
+        border: 1px solid #888;
+        width: 80%;
+        max-width: 700px;
+        border-radius: 8px;
+        position: relative;
+    }
+
+    .modal-close {
+        color: #aaa;
+        position: absolute;
+        top: 10px;
+        right: 20px;
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+    .modal-close:hover { color: #000; }
+    
+    .modal-item {
+        border-bottom: 1px solid #eee;
+        padding-bottom: 10px;
+        margin-bottom: 10px;
+    }
+    .modal-item:last-child {
+        border-bottom: none;
+    }
+    .modal-item h4 { margin: 0 0 5px 0; }
+    .modal-item p { margin: 0; color: #333; }
+
+    /* --- Estilos da Tabela --- */
+    table { width: 100%; border-collapse: collapse; margin-top: 1.5rem; }
+    th, td { border: 1px solid #dee2e6; padding: 0.75rem; text-align: left; }
+    th { background-color: #f1f3f5; }
+
+    /* Estilo para a linha clicável */
+    .clickable-row:hover {
+        background-color: #f8f9fa; /* Cor suave ao passar o mouse */
+        cursor: pointer;          /* Mostra a "mãozinha" */
+    }
+</style>
+
+<h2>Resumo de Ferramentas por Modelo</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Modelo</th>
+            <th>Quantidade Total</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for group in summary %}
+        <tr class="clickable-row"
+            onclick="openModal('{{ group.Modelo | e }}')">
+            <td><b>{{ group.Modelo }}</b></td>
+            <td>{{ group.Quantidade }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="2" style="text-align: center;">Nenhuma ferramenta encontrada.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+
+<div id="detailsModal" class="modal">
+    <div class="modal-content">
+        <span class="modal-close" onclick="closeModal()">&times;</span>
+        <h2 id="modalTitle"></h2>
+        <div id="modalBody">
+            </div>
+    </div>
+</div>
+
+
+<script>
+    // Pega os elementos do Modal
+    const modal = document.getElementById('detailsModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalBody = document.getElementById('modalBody');
+
+    // Armazena TODOS os dados do resumo em uma variável JavaScript
+    const summaryData = {{ summary | tojson }};
+
+    // A função agora aceita 'modeloNome' (uma string)
+    function openModal(modeloNome) {
+        
+        try {
+            // Procura pelo nome do modelo na nossa variável
+            const group = summaryData.find(g => g.Modelo === modeloNome);
+
+            if (!group || !group.Itens) {
+                console.error("Não foi possível encontrar dados para o modelo:", modeloNome);
+                alert("Erro: Não foi possível encontrar os dados para " + modeloNome);
+                return;
+            }
+
+            const items = group.Itens;
+
+            // Define o título
+            modalTitle.innerText = 'Detalhes do Modelo: ' + modeloNome;
+            
+            // Limpa o conteúdo anterior
+            modalBody.innerHTML = '';
+            
+            // (MODIFICADO) Cria o HTML para cada item com os novos campos
+            items.forEach(item => {
+                const itemHtml = `
+                    <div class="modal-item">
+                        <h4>ID: ${item['ID']} | Item: ${item['Item'] || 'N/A'}</h4>
+                        <p><strong>Cód. MTC:</strong> ${item['Cód. MTC'] || 'N/A'}</p>
+                        <p><strong>Patrimônio:</strong> ${item['Patrimônio (Ativo)'] || 'N/A'}</p>
+                        <p><strong>Responsável:</strong> ${item['Responsável'] || 'N/A'}</p>
+                        <p><strong>Departamento:</strong> ${item['Departamento'] || 'N/A'}</p>
+                        <p><strong>Quantidade:</strong> ${item['Quantidade'] || 'N/A'}</p>
+                        <p><strong>Nº de Série:</strong> ${item['Número de série'] || 'N/A'}</p>
+                        <p><strong>Categoria:</strong> ${item['Categoria'] || 'N/A'}</p>
+                    </div>
+                `;
+                modalBody.innerHTML += itemHtml;
+            });
+            
+            // Exibe o modal
+            modal.style.display = 'block';
+
+        } catch (e) {
+            console.error("Falha ao processar o clique:", e);
+            alert("Ocorreu um erro ao tentar exibir os detalhes.");
+        }
+    }
+
+    // Função para FECHAR o modal
+    function closeModal() {
+        modal.style.display = 'none';
+    }
+
+    // Fecha o modal se o usuário clicar fora da caixa de conteúdo
+    window.onclick = function(event) {
+        if (event.target == modal) {
+            closeModal();
+        }
+    }
+</script>
+
+{% endblock %}
